@@ -17,7 +17,8 @@ Gem::Specification.new do |s|
   s.add_dependency 'colsole', '~> 1.0'
   s.add_dependency 'diffy', '~> 3.4'
   s.add_dependency 'strings-ansi', '~> 0.2'
-  s.add_dependency 'string-similarity', '~> 2.1'
+  # did_you_mean is a default gem for Ruby 3.3 or before.
+  # s.add_dependency 'did_you_mean'
 
   s.metadata = {
     'bug_tracker_uri'       => 'https://github.com/dannyben/rspec_approvals/issues',
