@@ -14,7 +14,3 @@ AllCops:
     - 'dev/**/*'
     - 'example/**/*'
     - 'demo/**/*'
-
-# Allow `expect_any_instance_of`
-RSpec/AnyInstance:
-  Enabled: false

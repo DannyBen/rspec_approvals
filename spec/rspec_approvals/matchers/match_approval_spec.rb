@@ -52,9 +52,9 @@ describe Matchers::MatchApproval do
         end
 
         it 'asks for approval and creates the approval' do
-          allow_any_instance_of(ApprovalHandler).to receive(:user_response).and_return :approve
-          expect { subject.matches? 'no_such_approval' }.to output(/no_such_approval/).to_stdout
-          expect(File).to exist(file)
+          allow($stdin).to receive(:getch).and_return 'a'
+          expect { subject.matches? 'no_such_approval' }.to output(/Please Choose:/).to_stdout
+          expect(File.read file).to eq 'no_such_approval'
         end
       end
     end
