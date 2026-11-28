@@ -129,7 +129,7 @@ module RSpecApprovals
         end
 
         if distance
-          @actual_distance = String::Similarity.levenshtein_distance expected, actual
+          @actual_distance = Levenshtein.distance expected, actual
           @actual_distance <= distance
         else
           actual == expected

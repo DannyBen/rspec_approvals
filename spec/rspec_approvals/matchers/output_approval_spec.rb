@@ -5,7 +5,7 @@ describe Matchers::OutputApproval do
 
   describe '::output_approval' do
     it 'captures the output' do
-      expect { print 'anything' }.to output_approval('anything')
+      expect { $stdout.print 'anything' }.to output_approval('anything')
     end
   end
 
@@ -28,7 +28,7 @@ describe Matchers::OutputApproval do
 
       it 'requests user approval' do
         allow(subject).to receive(:approve_approval).and_return true
-        expect(subject.matches? proc { puts 'nothing' }).to be true
+        expect(subject.matches? proc { $stdout.puts 'nothing' }).to be true
       end
     end
   end

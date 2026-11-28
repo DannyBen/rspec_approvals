@@ -1,4 +1,4 @@
-require:
+plugins:
   - rubocop-rspec
   - rubocop-performance
 
@@ -8,19 +8,9 @@ inherit_gem:
     - rspec.yml
 
 AllCops:
-  TargetRubyVersion: 3.1
+  TargetRubyVersion: 3.3
   SuggestExtensions: false
   Exclude:
     - 'dev/**/*'
     - 'example/**/*'
     - 'demo/**/*'
-
-# Allow `expect_any_instance_of`
-RSpec/AnyInstance:
-  Enabled: false
-
-# Using `expect` instead of `allow` is needed here, otherwise test coverage
-# falls below 100%
-RSpec/StubbedMock:
-  Exclude:
-    - spec/rspec_approvals/approval_handler_spec.rb
