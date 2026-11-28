@@ -3,7 +3,7 @@ require 'spec_helper'
 describe Stream do
   let(:output) do
     proc do
-      print 'this is stdOUT'
+      $stdout.print 'this is stdOUT'
       $stderr.print 'this is stdERR'
     end
   end

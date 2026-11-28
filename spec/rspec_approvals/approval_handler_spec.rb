@@ -1,71 +1,60 @@
 require 'spec_helper'
+require 'tmpdir'
 
 describe ApprovalHandler do
-  let(:approval) { 'spec/approvals/approval_handler' }
+  let(:directory) { Dir.mktmpdir }
+  let(:approval) { File.join directory, 'approval' }
 
-  def user_response(response)
-    expect_any_instance_of(ApprovalHandler).to receive(:user_response).and_return response
-  end
+  after { FileUtils.remove_entry directory }
 
   describe '#run' do
     context 'when the approval file does not exist' do
-      before { FileUtils.rm_f approval }
-
-      let(:base_menu_options) do
-        {
-          'a' => ['Approve (and save)', :approve],
-          'r' => ['Reject (and fail test)', :reject],
-        }
-      end
-
       it 'only asks the user to Approve or Reject' do
-        allow(Prompt).to receive(:select)
-          .with('Please Choose:', 'r', base_menu_options)
-          .and_return('Reject')
+        allow($stdin).to receive(:getch).and_return 'r'
 
         expect { subject.run '', 'actual', approval }
-          .to output(/actual/).to_stdout
+          .to output(/^actual$.*^a\) Approve \(and save\)\nr\) Reject \(and fail test\)\n\nPlease Choose:/m).to_stdout
       end
 
       context 'when the user answers Approve' do
-        before { user_response :approve }
+        before { allow($stdin).to receive(:getch).and_return 'a' }
 
         it 'writes actual result to approval and returns true' do
           supress_output do
-            expect(subject.run 'expected', 'actual', approval).to be true
+            expect(subject.run '', 'actual', approval).to be true
           end
           expect(File.read approval).to eq 'actual'
         end
 
         context 'when the approval folders do not exist' do
-          it 'creates them using deep_write' do
-            expect(File).to receive(:deep_write).with('some/deep/path', 'actual')
-            supress_output do
-              subject.run 'expected', 'actual', 'some/deep/path'
-            end
+          let(:approval) { File.join directory, 'some/deep/path' }
+
+          it 'creates them and writes the approval' do
+            supress_output { subject.run '', 'actual', approval }
+            expect(File.read approval).to eq 'actual'
           end
         end
       end
 
       context 'when the user answers Reject' do
-        before { user_response :reject }
+        before { allow($stdin).to receive(:getch).and_return 'r' }
 
         it 'does not write to approval and returns false' do
           supress_output do
-            expect(subject.run 'expected', 'actual', approval).to be false
+            expect(subject.run '', 'actual', approval).to be false
           end
           expect(File).not_to exist approval
         end
       end
 
-      context 'when the user answers something unexpected' do
+      context 'when the prompt returns an unexpected response' do
         before do
-          user_response :no_such_response
+          allow(Prompt).to receive(:select).and_return :no_such_response
         end
 
         it 'acts as Reject' do
           supress_output do
-            expect(subject.run 'expected', 'actual', approval).to be false
+            expect(subject.run '', 'actual', approval).to be false
           end
           expect(File).not_to exist approval
         end
@@ -76,9 +65,9 @@ describe ApprovalHandler do
         after  { RSpec.configuration.auto_approve = false }
 
         it 'does not prompt the user for approval' do
-          expect(subject).not_to receive(:user_response)
+          expect($stdin).not_to receive(:getch)
           supress_output do
-            expect(subject.run 'expected', 'actual', approval).to be true
+            expect(subject.run '', 'actual', approval).to be true
           end
           expect(File.read approval).to eq 'actual'
         end
@@ -89,38 +78,29 @@ describe ApprovalHandler do
       before { File.write approval, 'expected output' }
 
       context 'when the user answers Show Actual' do
-        before do
-          user_response :actual
-          user_response :approve
-        end
+        before { allow($stdin).to receive(:getch).and_return '1', 'a' }
 
         it 'shows the actual output' do
           expect { subject.run 'expected output', 'actual output', approval }
-            .to output(/actual output/).to_stdout
+            .to output(/^actual output$/).to_stdout
         end
       end
 
       context 'when the user answers Show Expected' do
-        before do
-          user_response :expected
-          user_response :approve
-        end
+        before { allow($stdin).to receive(:getch).and_return '2', 'a' }
 
         it 'shows the expected approval' do
           expect { subject.run 'expected output', 'actual output', approval }
-            .to output(/expected output/).to_stdout
+            .to output(/^expected output$/).to_stdout
         end
       end
 
       context 'when the user answers Show Diff' do
-        before do
-          user_response :diff
-          user_response :approve
-        end
+        before { allow($stdin).to receive(:getch).and_return '3', 'a' }
 
         it 'shows the diff' do
           expect { subject.run 'expected output', 'actual output', approval }
-            .to output(/-expected output.*\+actual output/m).to_stdout
+            .to output(/-expected output.*\+actual output.*-expected output.*\+actual output/m).to_stdout
         end
       end
     end
