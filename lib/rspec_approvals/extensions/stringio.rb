@@ -9,9 +9,9 @@ require 'stringio'
 unless StringIO.method_defined? :ioctl
   class StringIO
     def ioctl(*)
-      # :nocov:
+      # simplecov:disable
       80
-      # :nocov:
+      # simplecov:enable
     end
   end
 end
@@ -19,9 +19,9 @@ end
 unless StringIO.method_defined? :wait_readable
   class StringIO
     def wait_readable(*)
-      # :nocov:
+      # simplecov:disable
       true
-      # :nocov:
+      # simplecov:enable
     end
   end
 end
